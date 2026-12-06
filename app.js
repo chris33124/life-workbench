@@ -82,19 +82,20 @@
     $('switch').style.display = 'none';
     status('选择新的工作台文件，原有手机记录仍保留。');
   });
-  let recognizing = false;
+  let recognitionQueue = Promise.resolve();
   window.addEventListener('message', async event => {
     if(event.source !== $('app').contentWindow || event.origin !== location.origin || event.data?.type !== 'life-meal-recognize') return;
-    if(recognizing) return;
-    recognizing = true;
-    try {
-      const { recognizeMeal } = await import('./food-ai.mjs');
-      const suggestions = await recognizeMeal(event.data.image);
-      event.source.postMessage({type:'life-meal-result', suggestions}, event.origin);
-    } catch (error) {
-      console.error('本机识别失败', error);
-      event.source.postMessage({type:'life-meal-result', error: navigator.onLine ? '识别组件下载或运行失败' : '离线识别组件尚未下载完成'}, event.origin);
-    } finally { recognizing = false; }
+    const source = event.source, origin = event.origin, image = event.data.image, requestId = event.data.requestId;
+    recognitionQueue = recognitionQueue.then(async () => {
+      try {
+        const { recognizeMeal } = await import('./food-ai.mjs');
+        const suggestions = await recognizeMeal(image);
+        source.postMessage({type:'life-meal-result', requestId, suggestions}, origin);
+      } catch (error) {
+        console.error('本机识别失败', error);
+        source.postMessage({type:'life-meal-result', requestId, error: navigator.onLine ? '识别组件下载或运行失败' : '离线识别组件尚未下载完成'}, origin);
+      }
+    });
   });
   const linkCode = new URLSearchParams(location.hash.slice(1)).get('k');
   const savedCode = localStorage.getItem('life-workbench-key-v1');

@@ -33,6 +33,40 @@ const names = {
   takoyaki:'章鱼烧',tiramisu:'提拉米苏',tuna_tartare:'鞑靼金枪鱼',waffles:'华夫饼',
 };
 
+// These are broad dish estimates, not measured nutrition data. A photo cannot
+// reveal weight, oil, ingredients, or whether several dishes share a plate.
+const servingProfiles = {
+  light: {grams:220,kcal:90}, soup: {grams:320,kcal:65},
+  staple: {grams:280,kcal:180}, bread: {grams:180,kcal:255},
+  meat: {grams:190,kcal:235}, seafood: {grams:190,kcal:170},
+  fried: {grams:170,kcal:310}, sweet: {grams:120,kcal:330},
+};
+const dishGroups = {
+  light:'beet_salad caprese_salad caesar_salad edamame greek_salad guacamole hummus seaweed_salad ceviche',
+  soup:'clam_chowder french_onion_soup hot_and_sour_soup lobster_bisque miso_soup pho ramen',
+  staple:'bibimbap chicken_curry fried_rice gnocchi lasagna macaroni_and_cheese pad_thai paella poutine ravioli risotto spaghetti_bolognese spaghetti_carbonara sushi',
+  bread:'breakfast_burrito bruschetta club_sandwich croque_madame french_toast grilled_cheese_sandwich hamburger hot_dog huevos_rancheros lobster_roll_sandwich pancakes pizza pulled_pork_sandwich tacos waffles',
+  meat:'baby_back_ribs beef_carpaccio beef_tartare chicken_quesadilla chicken_wings deviled_eggs filet_mignon foie_gras omelette peking_duck pork_chop prime_rib steak tuna_tartare',
+  seafood:'fried_calamari grilled_salmon mussels oysters sashimi scallops shrimp_and_grits',
+  fried:'beignets crab_cakes falafel fish_and_chips french_fries gyoza nachos onion_rings samosa spring_rolls takoyaki',
+  sweet:'apple_pie baklava bread_pudding cannoli carrot_cake cheesecake chocolate_cake chocolate_mousse churros creme_brulee cup_cakes donuts frozen_yogurt ice_cream macarons panna_cotta red_velvet_cake strawberry_shortcake tiramisu',
+};
+const profileByLabel = Object.fromEntries(Object.entries(dishGroups).flatMap(([group, labels]) =>
+  labels.split(' ').filter(Boolean).map(label => [label, servingProfiles[group]])));
+const specialProfiles = {
+  dumplings:{grams:200,kcal:220}, macaroni_and_cheese:{grams:230,kcal:220},
+  samosa:{grams:160,kcal:290}, sushi:{grams:240,kcal:145},
+  pho:{grams:420,kcal:95}, ramen:{grams:420,kcal:125},
+  pizza:{grams:200,kcal:270}, peking_duck:{grams:160,kcal:300},
+  fried_rice:{grams:280,kcal:180}, miso_soup:{grams:300,kcal:35},
+  cheese_plate:{grams:80,kcal:350}, eggs_benedict:{grams:180,kcal:210},
+  escargots:{grams:150,kcal:130}, garlic_bread:{grams:100,kcal:330},
+};
+function portionEstimate(label) {
+  const {grams,kcal} = specialProfiles[label] || profileByLabel[label] || {grams:200,kcal:220};
+  return {grams,kcalPer100:kcal,estimatedKcal:Math.round(grams*kcal/100)};
+}
+
 async function getClassifier() {
   if (!classifierPromise) classifierPromise = (async () => {
     const { AutoImageProcessor, AutoModelForImageClassification, RawImage, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
@@ -64,5 +98,6 @@ export async function recognizeMeal(dataUrl) {
     .sort((a,b) => b.score-a.score).slice(0,3).map(x => ({
     name: names[x.label] || x.label.replaceAll('_', ' '),
     score: x.score,
+    ...portionEstimate(x.label),
   }));
 }
