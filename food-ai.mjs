@@ -61,6 +61,17 @@ const specialProfiles = {
   fried_rice:{grams:280,kcal:180}, miso_soup:{grams:300,kcal:35},
   cheese_plate:{grams:80,kcal:350}, eggs_benedict:{grams:180,kcal:210},
   escargots:{grams:150,kcal:130}, garlic_bread:{grams:100,kcal:330},
+  macarons:{grams:25,kcal:400}, ice_cream:{grams:100,kcal:210},
+  frozen_yogurt:{grams:130,kcal:130}, panna_cotta:{grams:120,kcal:210},
+  chocolate_mousse:{grams:110,kcal:230}, creme_brulee:{grams:120,kcal:240},
+  tiramisu:{grams:120,kcal:280}, cheesecake:{grams:120,kcal:320},
+  donuts:{grams:75,kcal:430}, cup_cakes:{grams:90,kcal:370},
+  baklava:{grams:65,kcal:430}, churros:{grams:100,kcal:350},
+  beignets:{grams:90,kcal:350}, waffles:{grams:130,kcal:290},
+  pancakes:{grams:150,kcal:230}, apple_pie:{grams:120,kcal:240},
+  strawberry_shortcake:{grams:120,kcal:250}, chocolate_cake:{grams:120,kcal:370},
+  carrot_cake:{grams:120,kcal:350}, red_velvet_cake:{grams:120,kcal:350},
+  bread_pudding:{grams:150,kcal:190}, cannoli:{grams:90,kcal:350},
 };
 function portionEstimate(label) {
   const {grams,kcal} = specialProfiles[label] || profileByLabel[label] || {grams:200,kcal:220};
