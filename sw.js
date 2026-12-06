@@ -1,6 +1,6 @@
-const CACHE_NAME = 'life-workbench-shell-v9';
+const CACHE_NAME = 'life-workbench-shell-v10';
 const MODEL_CACHE = 'life-workbench-food-model-v1';
-const FILES = ['./index.html', './app.js?v=9', './workbench.enc.json', './food-ai.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const FILES = ['./index.html', './app.js?v=10', './workbench.enc.json', './food-ai.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
