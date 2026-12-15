@@ -1,0 +1,1 @@
+{"id": "./poop-calendar.html", "name": "顺顺日记", "short_name": "顺顺日记", "start_url": "./poop-calendar.html", "scope": "./poop-calendar.html", "display": "standalone", "background_color": "#e8f4ee", "theme_color": "#397967", "icons": [{"src": "poop-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
